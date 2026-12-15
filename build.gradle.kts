@@ -26,5 +26,5 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
     implementation("org.mariadb.jdbc:mariadb-java-client:3.4.1")
-
+    implementation("com.google.firebase:firebase-admin:9.4.2")
 }
