@@ -58,6 +58,7 @@ fun Application.configureRouting() {
                 rs.next()
                 call.respondText("host=${rs.getString(1)}, db=${rs.getString(2)}")
             }
+        }
 
         post("/auth") {
             val req = call.receive<AuthRequest>()
