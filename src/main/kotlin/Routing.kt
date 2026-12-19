@@ -37,15 +37,12 @@ data class FileItemDto(
 )
 
 fun getDbConnection(asAdmin: Boolean = false): Connection {
-    val host = "hayabusa.proxy.rlwy.net"
-    val port = "29928"
-    val url = "jdbc:mariadb://$host:$port/lezhbishe_db?allowPublicKeyRetrieval=true&useSSL=false"
-
-    return if (asAdmin) {
-        DriverManager.getConnection(url, "app_admin", "admin_pass")
-    } else {
-        DriverManager.getConnection(url, "app_user", "user_pass")
-    }
+    val rawUrl = System.getenv("MYSQL_URL")
+        ?: error("MYSQL_URL не задан")
+    val jdbcUrl = rawUrl.replaceFirst("mysql://", "jdbc:mariadb://")
+        .let { if (it.contains("?")) "$it&allowPublicKeyRetrieval=true&useSSL=false" else "$it?allowPublicKeyRetrieval=true&useSSL=false" }
+        .let { if (it.contains("?")) "$it&allowPublicKeyRetrieval=true&useSSL=false" else "$it?allowPublicKeyRetrieval=true&useSSL=false" }
+    return DriverManager.getConnection(jdbcUrl)
 }
 
 fun Application.configureRouting() {
