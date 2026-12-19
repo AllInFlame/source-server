@@ -41,7 +41,6 @@ fun getDbConnection(asAdmin: Boolean = false): Connection {
         ?: error("MYSQL_URL не задан")
     val jdbcUrl = rawUrl.replaceFirst("mysql://", "jdbc:mariadb://")
         .let { if (it.contains("?")) "$it&allowPublicKeyRetrieval=true&useSSL=false" else "$it?allowPublicKeyRetrieval=true&useSSL=false" }
-        .let { if (it.contains("?")) "$it&allowPublicKeyRetrieval=true&useSSL=false" else "$it?allowPublicKeyRetrieval=true&useSSL=false" }
     return DriverManager.getConnection(jdbcUrl)
 }
 
@@ -50,8 +49,15 @@ fun Application.configureRouting() {
 
     routing {
         get("/") {
-            call.respondText("Сервер ЛЕЖБИЩЕ успешно работает!")
+            call.respondText("Сервер SOURCE успешно работает!")
         }
+
+        get("/db-check") {
+            getDbConnection().use { conn ->
+                val rs = conn.createStatement().executeQuery("SELECT @@hostname, DATABASE()")
+                rs.next()
+                call.respondText("host=${rs.getString(1)}, db=${rs.getString(2)}")
+            }
 
         post("/auth") {
             val req = call.receive<AuthRequest>()
