@@ -39,9 +39,20 @@ data class FileItemDto(
 fun getDbConnection(asAdmin: Boolean = false): Connection {
     val rawUrl = System.getenv("MYSQL_URL")
         ?: error("MYSQL_URL не задан")
-    val jdbcUrl = rawUrl.replaceFirst("mysql://", "jdbc:mariadb://")
-        .let { if (it.contains("?")) "$it&allowPublicKeyRetrieval=true&useSSL=false" else "$it?allowPublicKeyRetrieval=true&useSSL=false" }
-    return DriverManager.getConnection(jdbcUrl)
+
+    // Разбираем строку вида mysql://user:password@host:port/database
+    val withoutScheme = rawUrl.removePrefix("mysql://")
+    val atIndex = withoutScheme.indexOf('@')
+    val userInfo = withoutScheme.substring(0, atIndex)
+    val hostAndDb = withoutScheme.substring(atIndex + 1)
+
+    val user = userInfo.substringBefore(':')
+    val password = userInfo.substringAfter(':')
+
+    // hostAndDb теперь выглядит как host:port/database
+    val jdbcUrl = "jdbc:mariadb://$hostAndDb?allowPublicKeyRetrieval=true&useSSL=false"
+
+    return DriverManager.getConnection(jdbcUrl, user, password)
 }
 
 fun Application.configureRouting() {
